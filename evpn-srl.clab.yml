@@ -1,0 +1,53 @@
+# EVPN-VXLAN study lab on Nokia SR Linux 24.3.3: same topology and addressing as the cEOS lab (stages 1-4)
+#
+#            spine1 (AS 65000)      spine2 (AS 65000)      overlay: iBGP AS 65500, spines = route reflectors
+#             system0 10.0.0.1       system0 10.0.0.2
+#             |       \             /       |
+#            leaf1 (AS 65001)      leaf2 (AS 65002)
+#             system0 10.0.0.11      system0 10.0.0.12     (system0 = router ID AND VTEP on SR Linux)
+#               |                     |    \
+#             host1                 host2  host3
+#
+# containerlab ethN = SR Linux ethernet-1/N
+#   spine1 e1-1 - leaf1 e1-1  10.10.1.0/31 | spine1 e1-2 - leaf2 e1-1  10.10.1.2/31
+#   spine2 e1-1 - leaf1 e1-2  10.10.2.0/31 | spine2 e1-2 - leaf2 e1-2  10.10.2.2/31
+#   leaf1 e1-3 - host1 (VLAN 10) | leaf2 e1-3 - host2 (VLAN 10) | leaf2 e1-4 - host3 (VLAN 20, stage 4)
+#
+# No license needed. ~1-1.5 GB RAM per SR Linux node.
+
+name: evpn-srl
+
+topology:
+  kinds:
+    nokia_srlinux:
+      image: ghcr.io/nokia/srlinux:24.3.3
+      type: ixr-d3l
+  nodes:
+    spine1:
+      kind: nokia_srlinux
+    spine2:
+      kind: nokia_srlinux
+    leaf1:
+      kind: nokia_srlinux
+    leaf2:
+      kind: nokia_srlinux
+    host1:
+      kind: linux
+      image: busybox:latest
+      cmd: sleep 999999
+    host2:
+      kind: linux
+      image: busybox:latest
+      cmd: sleep 999999
+    host3:
+      kind: linux
+      image: busybox:latest
+      cmd: sleep 999999
+  links:
+    - endpoints: ["spine1:e1-1", "leaf1:e1-1"]
+    - endpoints: ["spine1:e1-2", "leaf2:e1-1"]
+    - endpoints: ["spine2:e1-1", "leaf1:e1-2"]
+    - endpoints: ["spine2:e1-2", "leaf2:e1-2"]
+    - endpoints: ["leaf1:e1-3", "host1:eth1"]
+    - endpoints: ["leaf2:e1-3", "host2:eth1"]
+    - endpoints: ["leaf2:e1-4", "host3:eth1"]
