@@ -8,11 +8,13 @@ experienced carrier IP/MPLS architect (MP-BGP, VPNs, IS-IS/OSPF, Nokia SR OS) wh
 things by bridging from MPLS/VPN and SR OS concepts. The goal is **learning**, not just a working lab.
 
 ## Status
-Configs for stages 1–4 are generated and pass `commit validate` on SR Linux 24.3.3. **Never deployed as a full lab.**
+Configs for stages 1–4 are generated and pass `commit validate` on SR Linux 26.7.2 (ported from 24.3.3: policy
+match, multipath and import/export-policy syntax changed). Lab first deployed 2026-12-06; stages applied one by one.
 
 ## Environment
-- containerlab in WSL2 (Ubuntu 24.04), image `ghcr.io/nokia/srlinux:24.3.3` (public, no license), node type
-  `ixr-d3l` (the old spelling `ixrd3l` is deprecated). Hosts on `busybox:latest`. About 1–1.5 GB RAM per node.
+- containerlab in WSL2 (Ubuntu 24.04), image `ghcr.io/nokia/srlinux:26.7.2` (public, no license; always pin a
+  version, never `:latest`), node type `ixr-d3l` (the old spelling `ixrd3l` is deprecated). Hosts on
+  `busybox:latest`. About 1–1.5 GB RAM per node.
 - Lab name `evpn-srl`, so containers are `clab-evpn-srl-<node>`. containerlab `ethN` = `ethernet-1/N`.
 - `clab-*/` is the containerlab runtime folder (contains certs/keys) and must stay out of Git.
 

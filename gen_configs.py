@@ -1,10 +1,10 @@
-"""Generate Nokia SR Linux 24.3 configs (flat `set /` lines) for stages 1-4 from one data model.
+"""Generate Nokia SR Linux 26.7 configs (flat `set /` lines) for stages 1-4 from one data model.
 
 Run:  python gen_configs.py      -> writes stage1/ .. stage4/ <node>.cfg
 Same topology, ASNs and addressing as the cEOS lab, with two deliberate SR Linux-style differences:
   * VTEP = system0 address (router ID and VTEP are the same address, like SR OS)
   * EVPN overlay = iBGP AS 65500 with the spines as route reflectors (cEOS lab uses an eBGP overlay)
-Each stage file only ADDS to the previous stages. All syntax was validated on SR Linux 24.3.3.
+Each stage file only ADDS to the previous stages. All syntax was validated on SR Linux 26.7.2.
 """
 from pathlib import Path
 
@@ -65,7 +65,7 @@ def stage1(name, n):
         f"{NI} interface system0.0",
         "set / routing-policy prefix-set LOOPBACKS prefix 10.0.0.0/24 mask-length-range 32..32",
         "set / routing-policy policy ACCEPT-ALL default-action policy-result accept",
-        "set / routing-policy policy EXPORT-UNDERLAY statement 10 match prefix-set LOOPBACKS",
+        "set / routing-policy policy EXPORT-UNDERLAY statement 10 match prefix prefix-set LOOPBACKS",
         "set / routing-policy policy EXPORT-UNDERLAY statement 10 action policy-result accept",
         "set / routing-policy policy EXPORT-UNDERLAY statement 20 match protocol bgp",
         "set / routing-policy policy EXPORT-UNDERLAY statement 20 action policy-result accept",
@@ -75,15 +75,15 @@ def stage1(name, n):
         f"{BGP} router-id {n['system']}",
         f"{BGP} afi-safi ipv4-unicast admin-state enable",
         f"{BGP} afi-safi ipv4-unicast multipath allow-multiple-as true",
-        f"{BGP} afi-safi ipv4-unicast multipath max-paths-level-1 4",
+        f"{BGP} afi-safi ipv4-unicast multipath ebgp maximum-paths 4",
     ]
     group = "SPINES" if n["role"] == "leaf" else "LEAFS"
     g = f"{BGP} group {group}"
     if n["role"] == "leaf":
         out.append(f"{g} peer-as {SPINE_AS}")
     out += [
-        f"{g} export-policy EXPORT-UNDERLAY",
-        f"{g} import-policy ACCEPT-ALL",
+        f"{g} export-policy [ EXPORT-UNDERLAY ]",
+        f"{g} import-policy [ ACCEPT-ALL ]",
         f"{g} failure-detection enable-bfd true",
         f"{g} afi-safi evpn admin-state disable",
     ]

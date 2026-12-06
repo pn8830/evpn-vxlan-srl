@@ -1,11 +1,11 @@
-# EVPN-VXLAN Study Lab: Nokia SR Linux 24.3.3 Edition
+# EVPN-VXLAN Study Lab: Nokia SR Linux 26.7.2 Edition
 
 A 2-spine, 2-leaf EVPN-VXLAN fabric built in **4 stages** (underlay → overlay → L2VNI → L3VNI) on **Nokia SR Linux**,
 Nokia's data center fabric OS. **No license needed.** The mapping tables below compare each step with Arista EOS, for
 readers who know that platform.
 
-**Status: generated, NOT deployed.** Every stage config was checked with `commit validate` on a temporary SR Linux
-24.3.3 node (since removed): all valid. Runtime behavior is confirmed at first deploy.
+**Status: generated, NOT deployed.** Every stage config was checked with `commit validate` on SR Linux 26.7.2 (originally
+written for 24.3.3; four stage 1 lines were ported to the newer syntax): all valid. Runtime behavior is confirmed at first deploy.
 
 Why SR Linux instead of SR OS: the SR OS 22.10 vSIM license was no longer active, so the routers booted in
 restricted mode. SR Linux is also the better match for data center roles: it's Nokia's DC fabric NOS.
@@ -56,7 +56,7 @@ sudo containerlab deploy -t evpn-srl.clab.yml
 | Concept | cEOS | SR Linux |
 |---|---|---|
 | Jumbo MTU | `mtu 9214` (IP MTU) | `interface … mtu 9214` (port MTU) |
-| ECMP | `maximum-paths 4 ecmp 4` | `afi-safi ipv4-unicast multipath max-paths-level-1 4` + `allow-multiple-as true` |
+| ECMP | `maximum-paths 4 ecmp 4` | `afi-safi ipv4-unicast multipath ebgp maximum-paths 4` + `allow-multiple-as true` |
 | BFD | `neighbor … bfd` | `bfd subinterface …` timers (in **µs**: 300000 = 300 ms) + `failure-detection enable-bfd true` |
 | Advertise loopbacks | `network` | **Export policy** (`EXPORT-UNDERLAY` + prefix-set `LOOPBACKS`). eBGP needs explicit policies (RFC 8212) |
 

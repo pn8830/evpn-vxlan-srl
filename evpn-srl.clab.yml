@@ -1,4 +1,4 @@
-# EVPN-VXLAN study lab on Nokia SR Linux 24.3.3: same topology and addressing as the cEOS lab (stages 1-4)
+# EVPN-VXLAN study lab on Nokia SR Linux 26.7.2: same topology and addressing as the cEOS lab (stages 1-4)
 #
 #            spine1 (AS 65000)      spine2 (AS 65000)      overlay: iBGP AS 65500, spines = route reflectors
 #             system0 10.0.0.1       system0 10.0.0.2
@@ -20,7 +20,7 @@ name: evpn-srl
 topology:
   kinds:
     nokia_srlinux:
-      image: ghcr.io/nokia/srlinux:24.3.3
+      image: ghcr.io/nokia/srlinux:26.7.2
       type: ixr-d3l
   nodes:
     spine1:
