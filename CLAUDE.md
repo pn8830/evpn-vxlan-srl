@@ -38,6 +38,22 @@ Configs for stages 1–4 are generated and pass `commit validate` on SR Linux 24
   `./show.sh <node> "<cmd>"` · `./wait.sh` (about 30–60 s after deploy).
 - Fresh setup: `sudo containerlab deploy -t evpn-srl.clab.yml` → `./wait.sh` → for N in 1..4: preview, apply, verify.
 
+## clab-term (how to write show/verify commands)
+The owner runs node commands in **clab-term**, a TUI from https://github.com/pn8830/clab-term (install:
+`pipx install git+https://github.com/pn8830/clab-term.git`). Write every "run this on a node" instruction in its
+format, ready to paste, instead of `./show.sh` / `docker exec`:
+- `<node> <command>` or `[<node> <node> ...] <command>`; patterns `all`, `leaf*`, `spine?`. Short node names
+  (`leaf1`, not `clab-evpn-srl-leaf1`). No quotes or escaping: the line goes to the node CLI as typed
+  (`leaf1 info flat network-instance default protocols bgp | grep neighbor`).
+- SR Linux nodes run `sr_cli "<cmd>"` (no `-c`, so nothing is committed); hosts run `sh -c`
+  (`host1 ping -c 3 192.168.10.12`).
+- If the cEOS lab (`evpn`) is running at the same time, short names collide: use `evpn-srl/leaf1`.
+- `# text` is a printed comment (step markers). Prefer one multi-node line for side-by-side comparison.
+- 30 s timeout per command and output appears only at the end: always give a count
+  (`leaf1 ping 10.0.0.12 network-instance default -c 3`, `ping -c 3`).
+- Not for config (`./apply.sh`, `enter candidate` blocks), interactive sessions (`docker exec -it ... sr_cli`) or
+  lab lifecycle (deploy, `./wait.sh`). One-shot from bash: `clab-term leaf1 show network-instance summary`.
+
 ## Working rules
 - **The owner deploys and applies stages themselves.** Generate and explain configs; deploy or apply only when
   explicitly asked. "Don't deploy" means don't deploy.
